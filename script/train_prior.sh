@@ -13,7 +13,7 @@ ENT="python train_dist.py --num_process_per_node $NGPU "
 train_vae=False
 cmt="lion"
 #ckpt="./lion_ckpt/unconditional/airplane/checkpoints/vae_only.pt"
-ckpt="/home/ncaytuir/data-local/exp/0930/airplane/28c7bch_hvae_lion_B16/checkpoints/epoch_7999_iters_463999.pt"
+ckpt="/home/isipiran/exp/0701/geometric_petal/31446eh_hvae_lion_B16/checkpoints/epoch_7999_iters_407999.pt"
 #--config "./lion_ckpt/unconditional/airplane/cfg.yml" \
 
 # Added by Nicolás
@@ -21,7 +21,7 @@ ckpt="/home/ncaytuir/data-local/exp/0930/airplane/28c7bch_hvae_lion_B16/checkpoi
 # ddpm.num_steps 1000
 
 $ENT \
-    --config "/home/ncaytuir/data-local/exp/0930/airplane/28c7bch_hvae_lion_B16/cfg.yml" \
+    --config "/home/isipiran/exp/0701/geometric_petal/31446eh_hvae_lion_B16/cfg.yml" \
     latent_pts.pvd_mse_loss 1 \
     vis_latent_point 1 \
     num_val_samples 24 \
@@ -42,4 +42,4 @@ $ENT \
     viz.viz_freq -200 viz.log_freq -1 viz.val_freq -10000 \
     data.batch_size $BS \
     trainer.type 'trainers.train_2prior' \
-    cmt $cmt 
+    cmt $cmt

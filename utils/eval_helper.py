@@ -225,25 +225,37 @@ def compute_score(output_name, ref_name, batch_size_test=256, device_str='cuda',
             torch.save({'ref': ref_pcs, 'mean': m_pcs, 'std': s_pcs}, ref_name)
         print_kwargs (dict): entries: dataset, hash, step, epoch; 
     """
-    logger.info('[compute sample metric] sample: {} and ref: {}',
-                output_name, ref_name)
+    logger.info('[compute sample metric] sample: {} and ref: {}', output_name, ref_name)
     ref = torch.load(ref_name) # Loads the tensor
 
     print(f"[DEBUG] ref type: {type(ref)}")
-    #print(f"[DEBUG] ref keys: {ref.keys() if isinstance(ref, dict) else 'no keys'}")
 
-    if not isinstance(ref, dict) or 'ref' not in ref or 'mean' not in ref or 'std' not in ref:
-        raise ValueError("El archivo cargado no contiene un diccionario válido con claves 'ref', 'mean' y 'std'")
+    if isinstance(ref, dict):
+        ref_pcs = ref['ref'][:, :, :3]
+        m_pcs, s_pcs = ref['mean'], ref['std']
+    else:
+        # Si ref es directamente un Tensor [B, N, 3]
+        ref_pcs = ref[:, :, :3]
+        m_pcs = None
+        s_pcs = None
     
-    ref_pcs = ref['ref'][:, :, :3]
-    m_pcs, s_pcs = ref['mean'], ref['std']
-    print("Mean", m_pcs)
-    print("Standard deviation", s_pcs)
+    if m_pcs is None or s_pcs is None:
+        logger.info("Aviso: 'mean' o 'std' no encontrados en ref. Calculando on-the-fly...")
+        # Calculamos la media por cada forma (dim=1 es el número de puntos)
+        # m_pcs resultará en [B, 1, 3]
+        m_pcs = ref_pcs.mean(dim=1, keepdim=True)
+        # s_pcs resultará en [B, 1, 1] (desviación estándar global de la forma)
+        s_pcs = ref_pcs.view(ref_pcs.shape[0], -1).std(dim=1).view(-1, 1, 1)
+        # desviación por eje
+        #s_pcs = ref_pcs.std(dim=1, keepdim=True)
+    
+    #logger.info(f'Mean shape: {m_pcs.shape}')
+    #logger.info(f'STD shape: {s_pcs.shape}')
+
     gen_pcs = torch.load(output_name)
-    #gen_pcs = gen_pcs['ref'] # Added by Nicolás : Comment when generate samples
+    
     if gen_pcs.shape[1] > ref_pcs.shape[1]:
-        xperm = np.random.permutation(np.arange(gen_pcs.shape[1]))[
-            :ref_pcs.shape[1]]
+        xperm = np.random.permutation(np.arange(gen_pcs.shape[1]))[:ref_pcs.shape[1]]
         gen_pcs = gen_pcs[:, xperm]
     if type(gen_pcs) is dict:
         logger.info('WARNING: the gen_pcs is a dict, with key '
@@ -254,7 +266,7 @@ def compute_score(output_name, ref_name, batch_size_test=256, device_str='cuda',
     device = torch.device(device_str) if device is None else device
     # batch_size_test = ref_pcs.shape[0]
     logger.info('[data shape] ref_pcs: {}, gen_pcs: {}, mean={}, std={}; norm_box={}',
-                ref_pcs.shape, gen_pcs.shape, m_pcs.shape, s_pcs.shape, norm_box)
+                  ref_pcs.shape, gen_pcs.shape, m_pcs.shape, s_pcs.shape, norm_box)
     N_ref = ref_pcs.shape[0]  # subset it
     m_pcs = m_pcs[:N_ref] # Mean
     s_pcs = s_pcs[:N_ref] # STD
@@ -263,13 +275,13 @@ def compute_score(output_name, ref_name, batch_size_test=256, device_str='cuda',
     if gen_pcs.shape[2] == 6:  # B,N,3 or 6
         gen_pcs = gen_pcs[:, :, :3]
         ref_pcs = ref_pcs[:, :, :3]
-    if norm_box:
+    if norm_box: # Global normalization
+        logger.info("Aplicando normalización por caja (normalize_point_clouds)...")
         #ref_pcs = ref_pcs * s_pcs + m_pcs
         #gen_pcs = gen_pcs * s_pcs + m_pcs
         ref_pcs = 0.5 * torch.stack(normalize_point_clouds(ref_pcs), dim=0)
         gen_pcs = 0.5 * torch.stack(normalize_point_clouds(gen_pcs), dim=0)
-        print_kwargs['dataset'] = print_kwargs.get('dataset',
-                                                   '')+'-normbox'
+        print_kwargs['dataset'] = print_kwargs.get('dataset','')+'-normbox'
     else:
         # Added by Nicolas
         ref_pcs = ref_pcs.to(device)
@@ -353,4 +365,3 @@ def compute_score(output_name, ref_name, batch_size_test=256, device_str='cuda',
         logger.info('early exit')
         exit()
     return results
-

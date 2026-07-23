@@ -11,7 +11,8 @@ import os
 def get_path(dataname=None):
     dataset_path = {}
     dataset_path['pointflow'] = [
-        '/home/ncaytuir/data/Datasets/Mirrored_ShapeNetCore.v2.PC15k' # 30k points dataset (mirrored) 
+        '/home/isipiran/Symmetry_Dataset/dataset'
+        #'/home/isipiran/LION_necs/data/Mirrored_ShapeNetCore.v3.PC15k' # 15k points dataset (mirrored) 
         #'/home/ncaytuir/data-local/PVD_necs/ShapeNetCore.v6.PC15k/' # half-objects dataset 
         # #'./data/ShapeNetCore.v4.PC15k/'  # ShapeNet dataset
     ]

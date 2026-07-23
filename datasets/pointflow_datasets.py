@@ -26,6 +26,7 @@ synsetid_to_cate = {
     '02691156': 'airplane',
     '02958343': 'car',
     '03001627': 'chair',
+    'geometric_petal': 'geometric_petal',
     #'02773838': 'bag',
     #'02801938': 'basket',
     #'02808440': 'bathtub',

@@ -1,13 +1,14 @@
 import numpy as np
 import torch
 
-data = torch.load("/home/ncaytuir/data-local/PVD_necs/output/ckpt_original_samples.pth")
+data = torch.load("/home/isipiran/exp/0406/car/f64befh_train_lion_B10/eval/samples_881999s1Hca646diet9.pt")
 
 # Ver qué contiene
+print(data.shape)
 print(type(data))
 print(data.keys())
+print(data['ref'].shape)
 print(data['optimizer_state'].shape)
-#print(data)
 pc = data['ref'][0].numpy()  # convertir a numpy si aún es tensor
 
 print("Minimos (x, y, z):", np.min(pc, axis=0))
