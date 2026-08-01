@@ -4,8 +4,8 @@ import os
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 from utils.eval_helper import compute_score
 
-generated_samples = "/home/ncaytuir/data-local/LION_necs/lion_ckpt/unconditional/airplane/eval/samples_407999s1Hedbb5diet.pt"
-reference_samples = "/home/ncaytuir/data-local/LION_necs/datasets/test_data/ref_val_airplane.pt"
+generated_samples = "/home/isipiran/LION_necs/MyScripts/geometric_petal_pth/geometric_petal.pth"
+reference_samples = "/home/isipiran/LION_necs/MyScripts/geometric_petal_pth/ref_geometric_petal.pth"
 
 #print(reference_samples['ref'])
 

@@ -448,3 +448,7 @@ Dataset  	Model  	  MMD-CDx0.001↓	  MMD-EMDx0.01↓	  COV-CD%↑	  COV-EMD%↑
 -normbox 	       	          1.539	         1.0492	      30.2	       33.9	       96.01	        87.82	  0.12
 Dataset  	Model  	  MMD-CDx0.001↓	  MMD-EMDx0.01↓	  COV-CD%↑	  COV-EMD%↑	  1-NNA-CD%↓	  1-NNA-EMD%↓	  JSD↓	url
 -normbox 	       	         1.6426	         1.0778	     24.79	      27.35	       96.72	         91.6	  0.21
+Dataset  	Model  	  MMD-CDx0.001↓	  MMD-EMDx0.01↓	  COV-CD%↑	  COV-EMD%↑	  1-NNA-CD%↓	  1-NNA-EMD%↓	  JSD↓	url
+-normbox 	       	         0.7415	         7.1257	     51.14	       3.86	       89.36	          100	  0.11
+Dataset  	Model  	  MMD-CDx0.001↓	  MMD-EMDx0.01↓	  COV-CD%↑	  COV-EMD%↑	  1-NNA-CD%↓	  1-NNA-EMD%↓	  JSD↓	url
+-normbox 	       	              0	         0.0001	       100	        100	           0	            0	     0
