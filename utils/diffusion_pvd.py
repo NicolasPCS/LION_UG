@@ -223,7 +223,8 @@ class DiffusionDiscretized(object):
     @torch.no_grad()
     def run_denoising_diffusion(self, model, num_samples, shape, temp=1.0,
                                 enable_autocast=False, is_image=False, prior_var=1.0,
-                                condition_input=None, given_noise=None, clip_feat=None, cls_emb=None, grid_emb=None):
+                                condition_input=None, given_noise=None, clip_feat=None, cls_emb=None, grid_emb=None,
+                                guidance=None, guidance_decode=None):
         """
         Run the full denoising sampling loop.
         """
@@ -272,13 +273,31 @@ class DiffusionDiscretized(object):
                 # output_list['input_t'].append(timestep)
                 # output_list['condition_input'].append(condition_input)
 
-                pred_logits = model(x=x_noisy, t=timestep.float(),
-                                    condition_input=condition_input, clip_feat=clip_feat, **kwargs)
-                # output_list['output_e'].append(pred_logits)
+                if guidance is None or not guidance.active:
+                    pred_logits = model(x=x_noisy, t=timestep.float(),
+                                        condition_input=condition_input, clip_feat=clip_feat, **kwargs)
+                    logits = utils.get_mixed_prediction(
+                        model.mixed_prediction, pred_logits, model.mixing_logit, mixing_component)
 
-                # pred_logits = model(x_noisy, timestep.float() / self._diffusion_steps)
-                logits = utils.get_mixed_prediction(
-                    model.mixed_prediction, pred_logits, model.mixing_logit, mixing_component)
+            if guidance is not None and guidance.active:
+                if guidance_decode is None:
+                    raise ValueError("guidance_decode is required for active guidance")
+
+                def predict_eps(x_t):
+                    current_mixing = self.get_mixing_component(
+                        x_t, timestep, enabled=model.mixed_prediction)
+                    with autocast(enable_autocast):
+                        current_prediction = model(
+                            x=x_t, t=timestep.float(), condition_input=condition_input,
+                            clip_feat=clip_feat, **kwargs)
+                        return utils.get_mixed_prediction(
+                            model.mixed_prediction, current_prediction,
+                            model.mixing_logit, current_mixing)
+
+                logits = guidance.guide_noise(
+                    x_t=x_noisy, timestep=timestep,
+                    alpha_bar=self._alpha_bars[t], predict_eps=predict_eps,
+                    decode_x0=guidance_decode)
 
             output_dist = utils.decoder_output(
                 'place_holder', logits, fixed_log_scales=fixed_log_scales)

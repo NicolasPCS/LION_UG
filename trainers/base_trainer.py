@@ -38,7 +38,7 @@ class BaseTrainer(ABC):
         self.step = 0
         self.writer = None
         self.encoder = None
-        self.num_val_samples = cfg.num_val_samples
+        self.num_val_samples = cfg.num_val_samples 
         self.train_iter_kwargs = {}
         self.num_points = self.cfg.data.tr_max_sample_points
         self.best_eval_epoch = 0

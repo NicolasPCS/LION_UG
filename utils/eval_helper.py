@@ -91,7 +91,8 @@ def get_ref_num(cats, luo_split=False):
         'car_ps': 352,
         'all': 1000,
         'mug': 22,
-        'bottle': 43
+        'bottle': 43,
+        'geometric_petal': 700
     }
     if luo_split:
         num_test = {
