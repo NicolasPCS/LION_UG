@@ -13,7 +13,6 @@ from utils.diffusion import make_beta_schedule
 from utils import utils
 from loguru import logger
 
-
 class DiffusionDiscretized(object):
     """
     This class constructs the diffusion process and provides all related methods and constants.
@@ -272,20 +271,19 @@ class DiffusionDiscretized(object):
                 # output_list['input_x'].append(x_noisy)
                 # output_list['input_t'].append(timestep)
                 # output_list['condition_input'].append(condition_input)
-
-                if guidance is None or not guidance.active:
+            # NOTE: Modified for guidance
+                if guidance is None: # Original LION's impl.
                     pred_logits = model(x=x_noisy, t=timestep.float(),
                                         condition_input=condition_input, clip_feat=clip_feat, **kwargs)
                     logits = utils.get_mixed_prediction(
                         model.mixed_prediction, pred_logits, model.mixing_logit, mixing_component)
 
-            if guidance is not None and guidance.active:
+            if guidance is not None: # Guidance
                 if guidance_decode is None:
                     raise ValueError("guidance_decode is required for active guidance")
 
                 def predict_eps(x_t):
-                    current_mixing = self.get_mixing_component(
-                        x_t, timestep, enabled=model.mixed_prediction)
+                    current_mixing = self.get_mixing_component(x_t, timestep, enabled=model.mixed_prediction)
                     with autocast(enable_autocast):
                         current_prediction = model(
                             x=x_t, t=timestep.float(), condition_input=condition_input,
@@ -294,6 +292,7 @@ class DiffusionDiscretized(object):
                             model.mixed_prediction, current_prediction,
                             model.mixing_logit, current_mixing)
 
+                # epsilon of the corrected local prior before computing the posterior mean 
                 logits = guidance.guide_noise(
                     x_t=x_noisy, timestep=timestep,
                     alpha_bar=self._alpha_bars[t], predict_eps=predict_eps,

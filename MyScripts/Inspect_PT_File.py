@@ -1,7 +1,7 @@
 import numpy as np
 import torch
 
-data = torch.load("/home/isipiran/LION_necs/MyScripts/geometric_petal_pth/ref_geometric_petal.pth")
+data = torch.load("/home/isipiran/Symmetry-Matters/Samples/PVD/reference_pvd_airplane.pth")
 
 # Ver qué contiene
 print(data.shape)

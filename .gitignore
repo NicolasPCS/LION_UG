@@ -16,4 +16,4 @@ datasets/test_data
 datasets/test_data_splitted_objects
 third_party/*
 MyScripts/geometric_petal_pth
-results/*
+*results*
